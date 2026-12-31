@@ -249,8 +249,10 @@ const Hibou = (() => {
     ajoute(/evaluation|controle|interro|\bds\b|se tester|me tester/, ch && CTRL5[n] ? `📝 Le contrôle blanc sur 10 du chapitre ${n}, avec son corrigé : <a href="#/ch/${n}/controle">ici</a>.` : '📝 Les contrôles blancs avec corrigé : sur la page de chaque chapitre (partie 3, « Prêt pour le contrôle ? »).');
     ajoute(/revision|reviser|parcours|controle/, ch ? `🎯 La révision interactive du chapitre ${n} : <a href="#/ch/${n}/quiz">ici</a>.` : '🎯 Les révisions interactives : sur la page de chaque chapitre (partie 2).');
     ajoute(/automatisme|defi du jour|course aux nombres|calcul mental|flash/, (ch && Auto.CONSEILS[n] ? `⚡ Les automatismes du chapitre ${n} : <a href="#/automatismes/${n}">ici</a>.` : '⚡ Les automatismes (par chapitre, course aux nombres, défi du jour) : <a href="#/automatismes">ici</a>.'));
-    ajoute(/table/, '✖️ Le jeu des tables de multiplication : <a href="#/tables">ici</a>.');
-    ajoute(/permis|equerre|rapporteur/, '📐 Le permis équerre : <a href="https://mathix.org/permis_equerre/" target="_blank" rel="noopener">mathix.org</a> · 🧭 le permis rapporteur : <a href="https://mathix.org/permis_rapporteur/" target="_blank" rel="noopener">mathix.org</a> (sites extérieurs).');
+    ajoute(/table(?!ur)/, '✖️ Le jeu des tables de multiplication : <a href="#/tables">ici</a>.');
+    ajoute(/permis|equerre|rapporteur/, '📐 Le permis équerre : <a href="https://mathix.org/permis_equerre/" target="_blank" rel="noopener">mathix.org</a> (site extérieur) · 🧭 le permis rapporteur : dans les jeux du <a href="#/ch/2">chapitre 2</a>.');
+    ajoute(/scratch|algorithm|programm/, '🧩 Algorithmique et Scratch : <a href="https://juliettehernando.com/scratch5.php" target="_blank" rel="noopener">le parcours Scratch de 5e</a> (site de J. Hernando).');
+    ajoute(/tableur/, '📊 Le tableur : <a href="https://view.genially.com/60f66d2f0ddd920db2368132" target="_blank" rel="noopener">le parcours découverte</a> (Genially).');
     ajoute(/parent/, '👨‍👩‍👧 Conseils pour les parents : en bas de la <a href="#/">page d’accueil</a>.');
     dit(`🧭 <b>Où trouver…</b><br>${(L.length ? L : ['Tout est sur la <a href="#/">page d’accueil</a> : les chapitres, les automatismes, le jeu des tables et le hibou.']).join('<br>')}`);
     S.ctx = null; menu(); return true;
@@ -326,8 +328,8 @@ const Hibou = (() => {
       if (A(nt, /\b(je (ne )?sais pas|j sais pas|sais pas|aucune idee|la reponse|solution|donne la reponse|abandon)\b/)) return solution();
       if (reponse(t, nt)) return;
     }
-    if (A(nt, /\b(ou (est|sont|se trouve|se trouvent|trouver|je trouve|il y a)|comment (je )?trouve|lien|quelle page|sur le site)\b/) && A(nt, /\b(evaluation|evaluations|controles?|cours|lecon|corrige|carte|exercice|fiche|revision|automatisme|defi du jour|course aux nombres|table|permis|equerre|rapporteur|parent)/)) return guide(t);
-    if (A(nt, /\b(permis equerre|permis rapporteur)\b/)) return guide(t);
+    if (A(nt, /\b(ou (est|sont|se trouve|se trouvent|trouver|je trouve|il y a)|comment (je )?trouve|lien|quelle page|sur le site)\b/) && A(nt, /\b(evaluation|evaluations|controles?|cours|lecon|corrige|carte|exercice|fiche|revision|automatisme|defi du jour|course aux nombres|table|permis|equerre|rapporteur|scratch|algorithm|programm|tableur|parent)/)) return guide(t);
+    if (A(nt, /\b(permis equerre|permis rapporteur|scratch|algorithmique|algorithme|tableur)\b/)) return guide(t);
     if (A(nt, /\b(defi du jour)\b/)) { dit('📅 Le défi du jour : les mêmes 10 questions pour toute la classe aujourd’hui, avec la correction tout de suite en cas d’erreur. C’est par <a href="#/automatismes"><b>ici</b></a> !'); return menu(); }
     if (A(nt, /\b(mes progres|progression|mon niveau|mes resultats|mes scores|mon score)\b/)) return progres();
     if ((m0 = nt.match(/^explique moi (.+)$/))) { const x = NOTIONS().find(y => N(y.titre) === m0[1].trim()); if (x) return notion(x); }

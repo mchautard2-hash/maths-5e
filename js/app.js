@@ -31,7 +31,8 @@ function menu() {
     <h2>🧰 Pour s’entraîner aussi</h2>
     <div class="tuiles">
       <a class="tuile" href="https://mathix.org/permis_equerre/" target="_blank" rel="noopener"><span class="t-ico" aria-hidden="true">📐</span><span><span class="t-tit">Passer le permis équerre</span><span class="t-txt">Reconnaître et tracer des angles droits (site Mathix, nouvel onglet)</span></span></a>
-      <a class="tuile" href="https://mathix.org/permis_rapporteur/" target="_blank" rel="noopener"><span class="t-ico" aria-hidden="true">🧭</span><span><span class="t-tit">Passer le permis rapporteur</span><span class="t-txt">Mesurer des angles (site Mathix, nouvel onglet)</span></span></a>
+      <a class="tuile" href="https://juliettehernando.com/scratch5.php" target="_blank" rel="noopener"><span class="t-ico" aria-hidden="true">🧩</span><span><span class="t-tit">Algorithmique et Scratch</span><span class="t-txt">Un parcours en 5 étapes et des jeux à programmer (site de J. Hernando, nouvel onglet)</span></span></a>
+      <a class="tuile" href="https://view.genially.com/60f66d2f0ddd920db2368132" target="_blank" rel="noopener"><span class="t-ico" aria-hidden="true">📊</span><span><span class="t-tit">Découvrir le tableur</span><span class="t-txt">Un premier parcours en 7 étapes, sur une carte au trésor (Genially, nouvel onglet)</span></span></a>
     </div>
     <details class="parents"><summary>👨‍👩‍👧 Pour les parents : comment utiliser ce site ?</summary>
       <ul><li><b>Le cours</b> : votre enfant le complète en classe ; le <b>cours corrigé</b> permet de vérifier et de réviser.</li>
