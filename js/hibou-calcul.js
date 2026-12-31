@@ -1,6 +1,7 @@
-// ===== Calcul exact du hibou (5e) : relatifs, puissances, fractions, pourcentages, durées, angles =====
+// ===== Calcul exact du hibou (fichier commun aux sites de 6e et de 5e ; window.HIBOU_NIVEAU = 6 ou 5) : relatifs, puissances, fractions, pourcentages, durées, angles =====
 // Tout est calculé en fractions exactes. repondre(t) renvoie { h: réponse HTML, notion, n } ou null si la demande n'est pas reconnue.
 const HibouCalcul = (() => {
+  const NIV = (typeof window !== 'undefined' && window.HIBOU_NIVEAU) || 5, SIX = NIV === 6;
   const pg = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
   const Rn = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const g = pg(n, d); if (Math.abs(n) > 1e13 || d > 1e13) throw new Error('grand'); return { n: n / g, d: d / g }; };
   const lire = s => { const neg = /^-/.test(s), [e, f = ''] = s.replace('-', '').split('.'); return Rn((neg ? -1 : 1) * +(e + f), 10 ** f.length); };
@@ -62,23 +63,76 @@ const HibouCalcul = (() => {
     if ((a.n < 0) === (y.n < 0)) return `${intro}On avance deux fois dans le même sens, du côté ${a.n < 0 ? 'négatif' : 'positif'} : ${aff(A)} + ${aff(B)} = ${aff(OPS['+'](A, B))}${a.n < 0 ? ', et le résultat est négatif' : ''}.`;
     const g = val(A) >= val(B); return `${intro}Les deux nombres sont de signes contraires : on calcule l’écart, ${aff(g ? A : B)} − ${aff(g ? B : A)} = ${aff(OPS['-'](g ? A : B, g ? B : A))}${val(A) === val(B) ? '' : `, et on garde le signe de celui qui est le plus loin de zéro (${aff(g ? a : y)})`}.`;
   }
+  // enlève les parenthèses autour d'un nombre seul, puis trouve l'opération prioritaire : { k: position, e: puissance ? }
+  function nettoie(T) { for (;;) { const i = T.findIndex((t, z) => t.p === '(' && T[z + 1].v && T[z + 2].p === ')'); if (i < 0) return T; T.splice(i, 3, { v: T[i + 1].v, par: 1, fr: T[i + 1].fr }); } }
+  function prochaine(T) {
+    let a = 0, b = T.length - 1; const f = T.findIndex(t => t.p === ')'); if (f >= 0) { let i = f; while (T[i].p !== '(') i--; a = i + 1; b = f - 1; }
+    for (let z = a; z <= b; z++) if (T[z].e) return { k: z, e: T[z].e };
+    for (let z = a; z <= b; z++) if (T[z].o === '*' || T[z].o === '÷') return { k: z };
+    for (let z = a; z <= b; z++) if (T[z].o) return { k: z };
+    return null;
+  }
+  function effectue(T, k) {
+    if (T[k].e) { const x = T[k - 1], n = T[k].e, p = Rn(Math.abs(x.v.n) ** n, x.v.d ** n), neg = x.v.n < 0 && (!x.par || n === 3); T.splice(k - 1, 2, { v: neg ? Rn(-p.n, p.d) : p }); }
+    else T.splice(k - 1, 3, { v: OPS[T[k].o](T[k - 1].v, T[k + 1].v) });
+    return nettoie(T);
+  }
   function calcul(T, fm) {
-    T = T.map(t => ({ ...t })); const L = [], N = []; let g = 0;
+    T = nettoie(T.map(t => ({ ...t }))); const L = [], N = []; let g = 0;
     while (T.length > 1 && g++ < 60) {
-      let i = 0, j = T.length - 1; const f = T.findIndex(t => t.p === ')'); if (f >= 0) { j = f; i = f; while (T[i].p !== '(') i--; }
-      if (f >= 0 && j - i === 2) { T.splice(i, 3, { v: T[i + 1].v, par: 1, fr: T[i + 1].fr }); continue; }
-      const a = f >= 0 ? i + 1 : i, b = f >= 0 ? j - 1 : j; let k = -1;
-      for (let z = a; z <= b; z++) if (T[z].e) { k = z; break; }
-      if (k >= 0) { const x = T[k - 1], n = T[k].e; L.push(ecris(T, fm, k - 1, k)); if (x.v.n < 0 && !x.par) N.push(`Sans parenthèses, l’exposant ne porte que sur ${aff(Rn(-x.v.n, x.v.d))}, pas sur le signe − : c’est l’opposé de ${aff(Rn(-x.v.n, x.v.d))}${n === 2 ? '²' : '³'}.`); const p = Rn(Math.abs(x.v.n) ** n, x.v.d ** n), neg = x.v.n < 0 && (!x.par || n === 3); T.splice(k - 1, 2, { v: neg ? Rn(-p.n, p.d) : p }); continue; }
-      for (let z = a; z <= b; z++) if (T[z].o === '*' || T[z].o === '÷') { k = z; break; }
-      if (k < 0) for (let z = a; z <= b; z++) if (T[z].o) { k = z; break; }
-      const x = T[k - 1].v, y = T[k + 1].v, o = T[k].o; L.push(ecris(T, fm, k - 1, k + 1)); const w = pourquoi(x, o, y, fm); if (w) N.push(w);
-      T.splice(k - 1, 3, { v: OPS[o](x, y) });
+      const { k, e } = prochaine(T), x = T[k - 1];
+      if (e) { L.push(ecris(T, fm, k - 1, k)); if (x.v.n < 0 && !x.par) N.push(`Sans parenthèses, l’exposant ne porte que sur ${aff(Rn(-x.v.n, x.v.d))}, pas sur le signe − : c’est l’opposé de ${aff(Rn(-x.v.n, x.v.d))}${e === 2 ? '²' : '³'}.`); }
+      else { L.push(ecris(T, fm, k - 1, k + 1)); const w = pourquoi(x.v, T[k].o, T[k + 1].v, fm); if (w) N.push(w); }
+      effectue(T, k);
     }
     return { v: T[0].v, L, N };
   }
+  // ---------- d'où vient l'erreur ? On refait le calcul avec les fautes classiques et on compare
+  function gauche(T, prio, par) { // recalcule sans les priorités, ou sans les parenthèses
+    T = T.map(t => ({ ...t })); if (!par) T = T.filter(t => !t.p); nettoie(T); let g = 0;
+    while (T.length > 1 && g++ < 60) { let a = 0, b = T.length - 1; const f = T.findIndex(t => t.p === ')'); if (f >= 0) { let i = f; while (T[i].p !== '(') i--; a = i + 1; b = f - 1; } let k = -1; for (let z = a; z <= b && k < 0; z++) if (T[z].e) k = z; if (k < 0 && prio) for (let z = a; z <= b && k < 0; z++) if (T[z].o === '*' || T[z].o === '÷') k = z; for (let z = a; z <= b && k < 0; z++) if (T[z].o) k = z; if (k < 0) return null; effectue(T, k); }
+    return T[0].v;
+  }
+  function diagnostic(T, x) {
+    let v; try { v = calcul(T, 0).v; } catch (e) { return ''; } if (egal(v, x)) return '';
+    const essai = f => { try { const r = f(); return r && egal(r, x); } catch (e) { return false; } }, W = T.filter(t => t.o), nb = T.filter(t => t.v);
+    if (T.some(t => t.p) && essai(() => gauche(T, 1, 0))) return 'Tu as sans doute oublié les <b>parenthèses</b> : ce qu’elles contiennent se calcule en premier.';
+    if (essai(() => gauche(T, 0, 1))) return 'Tu as sans doute calculé <b>de gauche à droite</b>, sans la priorité : les × et les ÷ passent avant les + et les −.';
+    if (T.some(t => t.e) && essai(() => { const Z = []; T.forEach(t => { if (t.e) Z.push({ o: '*' }, { v: Rn(t.e) }); else Z.push(t); }); return calcul(Z, 0).v; })) return 'Attention à la <b>puissance</b> : 5² veut dire 5 × 5, et non 5 × 2.';
+    for (let i = 3; i < T.length; i++) if (T[i].e && T[i - 2].o === '*' && T[i - 3].v && essai(() => calcul([...T.slice(0, i - 3), { p: '(' }, ...T.slice(i - 3, i), { p: ')' }, ...T.slice(i)], 0).v)) return 'L’<b>exposant</b> ne porte que sur le nombre juste devant lui : on calcule la puissance avant la multiplication.';
+    if (W.length === 1 && T.length === 3 && nb.length === 2) {
+      const [a, b] = nb.map(t => t.v), o = W[0].o, fa = nb[0].fr, fb = nb[1].fr;
+      if (fa && fb && (o === '+' || o === '-') && fb[1] !== (o === '+' ? -fa[1] : fa[1]) && egal(x, Rn(fa[0] + (o === '+' ? 1 : -1) * fb[0], fa[1] + (o === '+' ? 1 : -1) * fb[1] || 1))) return `On n’${o === '+' ? 'ajoute' : 'enlève'} jamais les <b>dénominateurs</b> : ils indiquent la taille des parts. Il faut d’abord écrire les deux fractions avec le même dénominateur.`;
+      const A = Rn(Math.abs(a.n), a.d), B = Rn(Math.abs(b.n), b.d);
+      if ((o === '+' || o === '-') && (a.n < 0 || b.n < 0 || v.n < 0)) {
+        if (egal(x, Rn(-v.n, v.d))) return 'Le nombre est bon, mais pas le <b>signe</b>. Place le départ et l’arrivée sur une droite graduée.';
+        if (egal(Rn(Math.abs(x.n), x.d), OPS['+'](A, B))) return 'Tu as <b>ajouté</b> les distances à zéro, alors qu’ici on va dans deux sens contraires : il faut calculer l’écart.';
+        if (egal(Rn(Math.abs(x.n), x.d), Rn(Math.abs(OPS['-'](A, B).n), OPS['-'](A, B).d))) return 'Tu as <b>soustrait</b> les distances à zéro, alors qu’ici on avance deux fois dans le même sens : il faut les ajouter.';
+      }
+      for (const [p, w] of [['+', 'une addition'], ['-', 'une soustraction'], ['*', 'une multiplication'], ['÷', 'une division']]) if (p !== o && essai(() => OPS[p](a, b))) return `Relis le signe : tu as fait ${w}.`;
+    }
+    for (const k of [10, 100, 1000]) if (egal(x, OPS['*'](v, Rn(k))) || egal(OPS['*'](x, Rn(k)), v)) return `Les bons chiffres sont là, mais le résultat est ${F(k)} fois trop ${Math.abs(val(x)) > Math.abs(val(v)) ? 'grand' : 'petit'} : vérifie la <b>virgule</b> ou les zéros.`;
+    if (v.d === 1 && x.d === 1) { const e = Math.abs(v.n - x.n); if (e === 10 || e === 100) return 'Tu y es presque : vérifie une <b>retenue</b>.'; if (e === 1) return 'Tu y es presque : vérifie ton dernier petit calcul.'; }
+    return '';
+  }
+  // ---------- un calcul du même type, avec d'autres nombres
+  function semblable(T) {
+    const al = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), fm = T.some(t => t.fr), neg = T.some(t => t.v && t.v.n < 0), un = T.filter(t => t.o || t.e).length, dc = T.some(t => t.v && !t.fr && t.v.d > 1);
+    for (let z = 0; z < 900; z++) {
+      const Z = T.map((t, i) => {
+        if (!t.v) return { ...t }; if (t.fr) { const d = al(2, Math.max(6, Math.min(12, t.fr[1] + 2))), n = al(1, t.fr[0] > t.fr[1] ? 2 * d : d - 1); return { v: Rn(n, d), fr: [n, d], lit: 1, par: t.par }; }
+        const p = T[i + 1] && T[i + 1].e, x = Math.abs(val(t.v)), k = t.v.d === 1 ? 1 : t.v.d <= 10 ? 10 : 100, m = p ? (T[i + 1].e === 3 ? al(2, 5) : al(2, 9)) : x < 10 ? al(2, 9) : x < 100 ? al(10, 60) : al(100, 400);
+        let n = k === 1 ? m : m * k + al(1, k - 1); return { v: Rn(t.v.n < 0 ? -n : n, k), lit: 1, par: t.par };
+      });
+      try {
+        const C = Z.map(t => ({ ...t })); nettoie(C); let bon = 1; while (C.length > 1) { const { k, e } = prochaine(C); effectue(C, k); const w = C[C[k - 2] && C[k - 2].v ? k - 2 : k - 1]; for (const t of C) if (t.v && ((!neg && t.v.n < 0) || (!fm && (!fini(t.v.d) || t.v.d > (dc ? 100 : 1))) || Math.abs(val(t.v)) > 3000 || (fm && t.v.d > 60))) bon = 0; if (!bon) break; }
+        if (bon && C[0].v.n && ecris(Z, fm) !== ecris(T, fm)) return { T: Z, v: C[0].v, fm, h: ecris(Z, fm), un };
+      } catch (e) {}
+    }
+    return null;
+  }
   // mots qui peuvent accompagner un calcul sans en changer le sens
-  const OUTILS = /^(calcule[rz]?|calcul|combien|font|fait|vaut|valent|ca|c'est|c|est|quoi|quel|quelle|le|la|les|resultat|de|du|egal|egale|egalent|est-ce|que|qu'est-ce|stp|svp|s'il|te|plait|aide|moi|a|pour|faire|je|trouve|j'ai|trouvé|et|juste|vrai|faux|bon|si|on|peut|tu|peux|me|dire|verifie[rz]?|verifier|donne|ce|cette|expression|operation|alors|hibou|bonjour|salut|comment|effectue[rz]?|merci|ou|en|ecris|fraction|fractions|sous|forme|d'une|d'un|corrige)$/;
+  const OUTILS = /^(calcule[rz]?|calcul|combien|font|fait|vaut|valent|ca|c'est|c|est|quoi|quel|quelle|le|la|les|resultat|de|du|egal|egale|egalent|est-ce|que|qu'est-ce|stp|svp|s'il|te|plait|aide|moi|a|pour|faire|je|trouve|j'ai|trouvé|et|juste|vrai|faux|bon|si|on|peut|tu|peux|me|dire|verifie[rz]?|verifier|donne|ce|cette|expression|operation|alors|hibou|bonjour|salut|comment|effectue[rz]?|merci|ou|en|donc|montre|etape|etapes|corrige-moi|calculer|calcules|resous|bien|reponse|ma|mon|dm|exo|ecris|fraction|fractions|sous|forme|d'une|d'un|corrige)$/;
   function expression(t) {
     const m = t.match(/[-(\d][-\d.()+*÷/²³=\s]*[\d)²³]/g); if (!m) return null; const e = m.sort((a, b) => b.length - a.length)[0].trim();
     const reste = t.replace(e, ' ').replace(/[?!.,;]/g, ' ').trim().split(/\s+/).filter(Boolean); if (reste.some(w => !OUTILS.test(w))) return null;
@@ -86,17 +140,17 @@ const HibouCalcul = (() => {
   }
   const spec = e => /[²³/]/.test(e) || /(^|[+*÷(-])\s*-\s*\d/.test(e) || /[-+*÷]\s*\(\s*-/.test(e) || (e.split('=')[0].match(/[+*÷]|[\d)]\s*-/g) || []).length > 1; // calculs que l'ancien module ne savait pas faire
   function faitCalcul(t) {
-    const e = expression(t); if (!e || !spec(e)) return null; const S = e.split('='); if (S.length > 2 || S.some(x => !x.trim())) return null;
+    let e = expression(t); if (!e || !spec(e)) return null; e = e.replace(/=\s*$/, ''); const S = e.split('='); if (S.length > 2 || S.some(x => !x.trim())) return null;
     const T = S.map(jetons); if (T.some(x => !x)) return null; const fm = /\//.test(e);
     if (T[0].length === 1 && S.length === 1) return T[0][0].fr && T[0][0].fr[0] <= 100 && T[0][0].fr[0] % T[0][0].fr[1] ? fractionSeule(...T[0][0].fr) : null;
     let r; try { r = calcul(T[0], fm); } catch (x) { return x.message === 'zero' ? { h: 'On ne peut pas diviser par 0 : ce calcul n’a pas de résultat.', notion: 'La fraction est un quotient', n: 7 } : null; }
     const res = `<b>${aff(r.v, fm)}</b>${fm && r.v.d > 1 && fini(r.v.d) ? ` (= ${dec(r.v)})` : ''}`, neg = /-/.test(e) && T.flat().some(x => x.v && x.v.n < 0) || r.v.n < 0;
     let h = ''; const fini2 = r.L.length ? `${r.L.map((l, i) => (i ? '= ' : '') + l).join('<br>')}<br>= ${res}` : `${ecris(T[0], fm)} = ${res}`;
-    if (S.length === 2) { let q; try { q = calcul(T[1], fm).v; } catch (x) { return null; } h += egal(q, r.v) ? '✅ <b>C’est juste !</b><br>' : `❌ <b>Ce n’est pas égal.</b> Regarde les étapes :<br>`; if (T[1].length > 1 && !egal(q, r.v)) h = `❌ <b>Ce n’est pas égal</b> : à droite, on trouve ${aff(q, fm)}. À gauche :<br>`; }
+    if (S.length === 2) { let q; try { q = calcul(T[1], fm).v; } catch (x) { return null; } const dg = egal(q, r.v) ? '' : diagnostic(T[0], q); h += egal(q, r.v) ? '✅ <b>C’est juste !</b> Voici les étapes pour vérifier :<br>' : `❌ <b>Ce n’est pas égal.</b>${dg ? `<br>🔎 ${dg}` : ''}<br>Regarde les étapes :<br>`; if (T[1].length > 1 && !egal(q, r.v)) h = `❌ <b>Ce n’est pas égal</b> : à droite, on trouve ${aff(q, fm)}. À gauche :<br>`; }
     h += `<div class="encadre ex">${fini2}</div>`; if (r.L.length > 1) h += `<span class="small">L’opération à faire en premier est soulignée.</span>`;
     if (r.N.length) h += `${r.L.length > 1 ? '<br>' : ''}💡 ${[...new Set(r.N)].slice(0, 3).join('<br>💡 ')}`;
-    const pw = /[²³]/.test(e); if (neg && r.N.length && !fm && !/[*÷²³]/.test(e)) h += '<br><span class="small">Les calculs avec des nombres négatifs se travaillent au chapitre 9.</span>';
-    return { h, ...(pw ? { notion: 'Priorités avec des puissances', n: 5 } : fm ? { notion: 'La fraction est un quotient', n: 7 } : neg ? { notion: 'Comparer des nombres relatifs', n: 1 } : { notion: 'Quelle opération en premier ?', n: 3 }) };
+    const pw = /[²³]/.test(e); if (neg && r.N.length && !fm && !/[*÷²³]/.test(e)) h += `<br><span class="small">${SIX ? 'Les nombres négatifs se travaillent en 5e.' : 'Les calculs avec des nombres négatifs se travaillent au chapitre 9.'}</span>`;
+    return { h, T: T[0], fm, seul: S.length === 1, etapes: r.L.length, ...(pw ? { notion: 'Priorités avec des puissances', n: 5 } : fm ? { notion: 'La fraction est un quotient', n: 7 } : neg ? { notion: 'Comparer des nombres relatifs', n: 1 } : { notion: 'Quelle opération en premier ?', n: 3 }) };
   }
 
   // ---------- fractions, décimaux, pourcentages
@@ -158,7 +212,7 @@ const HibouCalcul = (() => {
     if (/\d+\/0(?!\d)/.test(t)) return { h: 'Une fraction ne peut pas avoir 0 pour dénominateur : on ne peut pas diviser par 0.', notion: 'La fraction est un quotient', n: 7 };
     if ((m = re('oppose[es]* (?:de |du nombre |a )?(?:de )?' + NB)) || (m = re('l\'oposee? (?:de )?' + NB))) return { h: `L’opposé de ${F(+m[1])} est <b>${F(-m[1])}</b> : même distance à zéro, signe contraire.`, ...R };
     if ((m = re('(?:valeurs?|valeure?) absolue? (?:de |du nombre )?(?:de )?' + NB)) || (m = re('distance a zero (?:de )?' + NB))) return { h: `La valeur absolue de ${F(+m[1])} est <b>${F(Math.abs(m[1]))}</b> : c’est sa distance à zéro.`, ...R };
-    if ((m = re('(?:le )?(carre|cube) (?:de |du nombre )(?:de )?' + NB))) { const x = lire(m[2]), k = m[1] === 'cube' ? 3 : 2, v = Rn(x.n ** k, x.d ** k), X = x.n < 0 ? `(${aff(x)})` : aff(x); return { h: `Le ${k === 3 ? 'cube' : 'carré'} de ${aff(x)} : ${Array(k).fill(X).join(' × ')} = <b>${aff(v)}</b>`, notion: 'Carré et cube d’un nombre', n: 5 }; }
+    if (!/aire|perimetre|surface|cote|volume|\d ?c?m\b/.test(t) && (m = re('(?:le )?(carre|cube) (?:de |du nombre )(?:de )?' + NB))) { const x = lire(m[2]), k = m[1] === 'cube' ? 3 : 2, v = Rn(x.n ** k, x.d ** k), X = x.n < 0 ? `(${aff(x)})` : aff(x); return { h: `Le ${k === 3 ? 'cube' : 'carré'} de ${aff(x)} : ${Array(k).fill(X).join(' × ')} = <b>${aff(v)}</b>`, notion: 'Carré et cube d’un nombre', n: 5 }; }
     if (/premier/.test(t) && !/en premier|premiere|chapitre|d'abord/.test(t) && (m = t.match(/\d+/g)) && m.length === 1 && !/combien|quels|liste|inferieur/.test(t)) {
       const n = +m[0]; if (n > 1e7) return null; let d = 2; while (d * d <= n && n % d) d++; const P = { notion: 'Trouver tous les diviseurs', n: 5 };
       if (n < 2) return { h: `<b>Non</b> : ${n} n’est pas premier. ${n ? 'Il n’a qu’un seul diviseur, lui-même.' : 'Il a une infinité de diviseurs.'}`, ...P };
@@ -188,10 +242,26 @@ const HibouCalcul = (() => {
       return { h: `${aff(p)} % de ${aff(q)} = ${p.d === 1 ? U.frac(p.n, 100) : `${aff(p)} ÷ 100`} × ${aff(q)} = <b>${aff(v)}</b>${bs ? `<br>C’est la réduction. Nouveau prix : ${aff(q)} − ${aff(v)} = <b>${aff(OPS['-'](q, v))}</b>.` : hs ? `<br>C’est l’augmentation. Nouvelle valeur : ${aff(q)} + ${aff(v)} = <b>${aff(OPS['+'](q, v))}</b>.` : ''}`, notion: 'Proportion et pourcentage', n: 7 }; }
     { let f = null; if ((m = re(FR + '\\s*(?:de|des|d\'|du)\\s*(?:un |une )?(\\d+(?:\\.\\d+)?)')) && +m[2]) f = [+m[1], +m[2], m[3]]; else for (const [w, a, b] of MOTS) if ((m = re(w + ' (?:de|des|d\') ?(\\d+(?:\\.\\d+)?)'))) { f = [a, b, m[1]]; break; }
       if (f && !/h\b|heure/.test(t)) { const [a, b, q0] = f, q = lire(q0), u = Rn(q.n, q.d * b), v = Rn(q.n * a, q.d * b); return { h: `${fra(a, b)} de ${aff(q)} :<br>${dec(u) ? (a === 1 ? `${aff(q)} ÷ ${b} = <b>${aff(v)}</b>` : `(${aff(q)} ÷ ${b}) × ${a} = ${aff(u)} × ${a} = <b>${aff(v)}</b>`) : `(${aff(q)} × ${a}) ÷ ${b} = ${aff(Rn(q.n * a, q.d))} ÷ ${b} = <b>${aff(v)}</b>${dec(v) ? '' : ` ≈ ${F(Math.round(val(v) * 100) / 100)}`}`}`, notion: 'Fraction d’une quantité', n: 7 }; } }
+    // périmètres et aires
+    if (/perimetre|\baire\b|surface/.test(t) && (m = t.match(/(\d+(?:\.\d+)?)\s*(km|dam|dm|cm|mm|m)?\b/g))) {
+      const L = m.map(x => x.match(/(\d+(?:\.\d+)?)\s*(\w*)/)).filter(x => +x[1] > 0), u = (L.find(x => x[2]) || [])[2] || '', V = L.map(x => lire(x[1])), X = i => aff(V[i]), un = L.map(x => x[2]).filter(Boolean), G = { notion: SIX ? 'Les polygones' : 'La somme des angles d’un triangle', n: SIX ? 7 : 6 }, U1 = u ? ' ' + u : '', U2 = u ? ` ${u}²` : '', ai = /aire|surface/.test(t) && !/perimetre/.test(t);
+      if (new Set(un).size > 1) return { h: `Attention, les longueurs ne sont pas dans la même unité (${[...new Set(un)].join(' et ')}). Convertis d’abord, puis redemande-moi.` };
+      if (/rectangle/.test(t) && !/triangle/.test(t) && V.length === 2) return ai ? { h: `Aire d’un rectangle = longueur × largeur<br>${X(0)} × ${X(1)} = <b>${aff(OPS['*'](V[0], V[1]))}${U2}</b>` } : { h: `Périmètre d’un rectangle = 2 × (longueur + largeur)<br>2 × (${X(0)} + ${X(1)}) = 2 × ${aff(OPS['+'](V[0], V[1]))} = <b>${aff(OPS['*'](Rn(2), OPS['+'](V[0], V[1])))}${U1}</b>` };
+      if (/\bcarre\b/.test(t) && V.length === 1 && !/perimetre (?:est|de|mesure|vaut) \d|aire (?:est|de|mesure|vaut) \d/.test(t)) return ai ? { h: `Aire d’un carré = côté × côté<br>${X(0)} × ${X(0)} = <b>${aff(OPS['*'](V[0], V[0]))}${U2}</b>` } : { h: `Périmètre d’un carré = 4 × côté<br>4 × ${X(0)} = <b>${aff(OPS['*'](Rn(4), V[0]))}${U1}</b>` };
+      if (/triangle/.test(t) && !ai && V.length === 3) { const [a, b, c] = [...V].sort((p, q) => val(p) - val(q)), so = OPS['+'](a, b); return { h: val(so) < val(c) ? `Ce triangle n’existe pas : ${aff(a)} + ${aff(b)} = ${aff(so)}, et ${aff(c)} est plus grand que ${aff(so)}.` : `Périmètre = somme des trois côtés<br>${X(0)} + ${X(1)} + ${X(2)} = <b>${aff(OPS['+'](so, c))}${U1}</b>` }; }
+      if (/triangle/.test(t) && ai && V.length === 2 && /hauteur|base/.test(t)) return { h: `Aire d’un triangle = (base × hauteur) ÷ 2<br>(${X(0)} × ${X(1)}) ÷ 2 = ${aff(OPS['*'](V[0], V[1]))} ÷ 2 = <b>${aff(OPS['÷'](OPS['*'](V[0], V[1]), Rn(2)))}${U2}</b>${SIX ? '<br><span class="small">Cette formule se travaille en 5e.</span>' : ''}` };
+    }
+    // moyenne
+    if (/\bmoyenne\b/.test(t) && lit.length > 1 && lit.every(x => !x.fr)) { const so = lit.reduce((a, x) => OPS['+'](a, x.v), Rn(0)), mo = OPS['÷'](so, Rn(lit.length)); return { h: `Moyenne = somme des valeurs ÷ nombre de valeurs<br>(${lit.map(W).join(' + ')}) ÷ ${lit.length} = ${aff(so)} ÷ ${lit.length} ${dec(mo) ? '=' : '≈'} <b>${dec(mo) || F(Math.round(val(mo) * 100) / 100)}</b>` }; }
+    // proportionnalité : « 3 cahiers coûtent 6 €, combien coûtent 5 cahiers ? »
+    if ((m = re('(\\d+(?:\\.\\d+)?) ?(?:kg de |l de |litres? de )?([a-z]{2,}) (?:coute|pese|mesure|vaut|vale|valent|coutent|pesent)\\w* (\\d+(?:\\.\\d+)?) ?(€|euros?|g|kg|cm|m)?.*?(?:combien|quel).*?(\\d+(?:\\.\\d+)?) ?(?:kg de |l de |litres? de )?([a-z]{2,})')) && m[2].replace(/s$/, '') === m[6].replace(/s$/, '')) {
+      const a = lire(m[1]), p = lire(m[3]), b = lire(m[5]), u = m[4] ? ' ' + m[4].replace(/euros?/, '€') : '', w = OPS['÷'](p, a), r = OPS['*'](w, b), nom = m[2]; if (!a.n) return null;
+      return { h: `Si tous les ${nom} sont au même tarif (proportionnalité), je reviens à l’unité :<br>${dec(w) ? `Pour 1 : ${aff(p)} ÷ ${aff(a)} = ${aff(w)}${u}<br>Pour ${aff(b)} : ${aff(b)} × ${aff(w)} = <b>${aff(r)}${u}</b>` : `Pour ${aff(b)} : (${aff(p)} ÷ ${aff(a)}) × ${aff(b)} = <b>${aff(r)}${u}</b>${dec(r) ? '' : ` ≈ ${F(Math.round(val(r) * 100) / 100)}${u}`}`}` };
+    }
     const g = angles(t); if (g) return g; const du = duree(t); if (du) return du;
     // petites équations
     const eq = t.replace(/\s+/g, ' ').replace(/^(?:resou(?:dre|s)|trouve|calcule|combien vaut|quel est|l'equation|equation|x si)\s*:?\s*(?:l'equation )?/, '').replace(/\?/g, '').trim(), QN = { h: '' };
-    const sol = (x, s) => ({ h: `${s}<br><b>x = ${aff(x)}</b><br><span class="small">Les équations se travaillent plus tard dans l’année, avec le calcul littéral.</span>` });
+    const sol = (x, s) => ({ h: `${s}<br><b>x = ${aff(x)}</b><br><span class="small">${SIX ? 'Les équations se travaillent en 5e.' : 'Les équations se travaillent plus tard dans l’année, avec le calcul littéral.'}</span>` });
     if ((m = eq.match(/^x ?([+-]) ?(\d+(?:\.\d+)?) ?= ?(-?\d+(?:\.\d+)?)$/))) { const b = lire(m[2]), c = lire(m[3]), o = m[1] === '+' ? '-' : '+'; return sol(OPS[o](c, b), `On cherche le nombre x. On fait l’opération réciproque : x = ${aff(c)} ${SY[o]} ${aff(b)}.`); }
     if ((m = eq.match(/^(\d+(?:\.\d+)?) ?\+ ?x ?= ?(-?\d+(?:\.\d+)?)$/))) { const b = lire(m[1]), c = lire(m[2]); return sol(OPS['-'](c, b), `On cherche le nombre x. On fait l’opération réciproque : x = ${aff(c)} − ${aff(b)}.`); }
     if ((m = eq.match(/^(\d+(?:\.\d+)?) ?(?:\*|fois|x)? ?x ?= ?(-?\d+(?:\.\d+)?)$/)) && +m[1]) { const a = lire(m[1]), c = lire(m[2]); return sol(OPS['÷'](c, a), `On cherche le nombre qui, multiplié par ${aff(a)}, donne ${aff(c)} : x = ${aff(c)} ÷ ${aff(a)}.`); }
@@ -209,5 +279,21 @@ const HibouCalcul = (() => {
       return `Je suis désolé que tu te sentes comme ça.${fin} Parler fait du bien : va voir un adulte en qui tu as confiance (un parent, l’infirmière, le CPE, un professeur) ou un ami.<br>• <b>119</b> : gratuit, 24 h sur 24, si quelque chose ne va pas chez toi ou au collège.<br>• <b>3114</b> : gratuit, 24 h sur 24, si tu as des idées noires.<br><br>Les maths peuvent attendre.`;
     return null;
   }
-  return { repondre, securite, norm, _calcul: s => { const T = jetons(norm(s)); return T ? calcul(T, /\//.test(s)) : null; } };
+  // ---------- « et 5/6 ? », « et pour 12 ? » : la question précédente, avec le nouveau nombre
+  function suite(t, avant) {
+    const m = norm(t).trim().match(/^(?:et|et (?:pour|si c'est|si c'etait|avec|par|de)|pareil (?:pour|avec)|meme (?:chose|question) (?:pour|avec)) (.+?)\s*\??$/); if (!m || !avant) return null;
+    const RX = /-?\d+\s*\/\s*\d+|\d+(?:\.\d+)?\s*%|-?\d+(?:\.\d+)?/g, sorte = x => /\//.test(x) ? 'f' : /%/.test(x) ? 'p' : 'n', q = m[1].replace(/^(?:pour|par|de|avec|le|la|si c'est)\s+/, ''), N1 = q.match(RX); if (!N1 || q.replace(RX, '').replace(/\b(et|ou|par|pour|de|h|min|s|cm|m|km|°|degres)\b|[;,°\s]/g, '')) return null;
+    const av = norm(avant), N0 = [...av.matchAll(RX)].map(x => ({ x: x[0], i: x.index })); let P;
+    if (N1.length === N0.length) P = N0.map((z, i) => [z, N1[i]]);
+    else if (N1.length === 1) { const c = N0.filter(z => sorte(z.x) === sorte(N1[0])); if (!c.length) return null; P = [[sorte(N1[0]) === 'p' ? c[0] : c[c.length - 1], N1[0]]]; } else return null;
+    let r = av; P.sort((a, b) => b[0].i - a[0].i).forEach(([z, y]) => { r = r.slice(0, z.i) + y.trim() + r.slice(z.i + z.x.length); }); return r.replace(/(\d)\.(?=\d)/g, '$1,').replace(/\*/g, ' × ');
+  }
+  // ---------- problème rédigé : on aide à démarrer, sans deviner l'opération
+  function probleme(t) {
+    const mo = t.trim().split(/\s+/), nb = (norm(t).match(/\d+(?:\.\d+)?/g) || []).map(Number); if (mo.length < 9 || nb.length < 2 || nb.length > 6 || !/combien|quel|\?/i.test(t)) return null;
+    const ph = t.split(/(?<=[.!?])\s+|\n/).filter(x => /combien|quel|\?/i.test(x)).pop() || t, i = ph.search(/combien|quelle? |quels? /i);
+    return { nb, q: (i > 0 ? ph.slice(i) : ph).trim() };
+  }
+  function lisReponse(t) { const m = norm(t).replace(/^.*=\s*(?=\S)/, '').trim().match(/^(-?\d+(?:\.\d+)?)\s*(?:\/\s*(\d+))?\D*$/); if (!m || (m[2] && !+m[2])) return null; const a = lire(m[1]); return m[2] ? OPS['÷'](a, Rn(+m[2])) : a; }
+  return { NIV, repondre, suite, probleme, diagnostic, semblable, prochaine, effectue, nettoie, ecris, calcul, lisReponse, egal, aff, val, SY, securite, norm, _calcul: s => { const T = jetons(norm(s)); return T ? calcul(T, /\//.test(s)) : null; } };
 })();
