@@ -71,7 +71,7 @@ Object.assign(CARTES, TXO({
     { cle: 'conserver', mot: 'Conserver', def: 'Garder sans changement. Une longueur conservée est la même sur les deux figures.' },
     { cle: 'centrefig', mot: 'Centre de symétrie d’une figure', def: 'Point O tel que la figure se superpose à elle-même après un demi-tour autour de O.' },
     { cle: 'axe', mot: 'Axe de symétrie', def: 'Droite le long de laquelle on peut plier la figure pour superposer ses deux moitiés.' } ] },
-5: { astuce: '36 est un <b>multiple</b> de 9 : le multiple est le plus grand des deux. 9 est un <b>diviseur</b> de 36.',
+5: { astuce: '36 = 9 × 4 : 36 est dans la table de 9, c’est un <b>multiple</b> de 9. Et 9 est un <b>diviseur</b> de 36.',
   branches: [
     { t: '[[multiple|Multiple]] et [[diviseur]]', h: `<div class="petit">63 = 9 × 7, donc :<br>63 est un multiple de 9 et de 7<br>9 et 7 sont des diviseurs de 63<br>63 est divisible par 9 et par 7</div>` },
     { t: 'Tous les diviseurs', h: `<div class="petit">Je cherche les paires : 36 = 1 × 36 = 2 × 18 = 3 × 12 = 4 × 9 = 6 × 6<br>1 ; 2 ; 3 ; 4 ; 6 ; 9 ; 12 ; 18 ; 36</div>` },

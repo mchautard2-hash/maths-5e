@@ -250,7 +250,7 @@ const Hibou = (() => {
     ajoute(/revision|reviser|parcours|controle/, ch ? `🎯 La révision interactive du chapitre ${n} : <a href="#/ch/${n}/quiz">ici</a>.` : '🎯 Les révisions interactives : sur la page de chaque chapitre (partie 2).');
     ajoute(/automatisme|defi du jour|course aux nombres|calcul mental|flash/, (ch && Auto.CONSEILS[n] ? `⚡ Les automatismes du chapitre ${n} : <a href="#/automatismes/${n}">ici</a>.` : '⚡ Les automatismes (par chapitre, course aux nombres, défi du jour) : <a href="#/automatismes">ici</a>.'));
     ajoute(/table(?!ur)/, '✖️ Le jeu des tables de multiplication : <a href="#/tables">ici</a>.');
-    ajoute(/permis|equerre|rapporteur/, '📐 Le permis équerre : <a href="https://mathix.org/permis_equerre/" target="_blank" rel="noopener">mathix.org</a> (site extérieur) · 🧭 le permis rapporteur : dans les jeux du <a href="#/ch/2">chapitre 2</a>.');
+    ajoute(/permis|rapporteur/, '🧭 Le permis rapporteur : dans les jeux du <a href="#/ch/2">chapitre 2</a>.');
     ajoute(/scratch|algorithm|programm/, '🧩 Algorithmique et Scratch : <a href="https://juliettehernando.com/scratch5.php" target="_blank" rel="noopener">le parcours Scratch de 5e</a> (site de J. Hernando).');
     ajoute(/tableur/, '📊 Le tableur : <a href="https://view.genially.com/60f66d2f0ddd920db2368132" target="_blank" rel="noopener">le parcours découverte</a> (Genially).');
     ajoute(/parent/, '👨‍👩‍👧 Conseils pour les parents : en bas de la <a href="#/">page d’accueil</a>.');
@@ -259,11 +259,14 @@ const Hibou = (() => {
   }
 
   // ---------- questions flash (automatismes, esprit « course aux nombres »)
-  const AUTO_CLES = { complements: ['complement', 'complement a 100', 'faire 100'], presque: ['ajouter 9', 'ajouter 99', 'enlever 9', 'soustraire 9'], double: ['double', 'moitie', 'triple'], tables: ['table', 'tables', 'tables de multiplication'],
-    x10: ['multiplier par 10', 'diviser par 10', 'par 100', 'par 1000', 'par 0,1'], astuces: ['calcul astucieux', 'astuce', 'calcul malin', 'multiplier par 5', 'multiplier par 25', 'multiplier par 11'], manquant: ['nombre manquant', 'terme manquant', 'a trou', 'trou'],
-    numeration: ['ecriture des nombres', 'numeration', 'recomposer', 'milliers centaines'], fracdec: ['fraction decimale'], fractions: ['fraction', 'fractions', 'fraction d une quantite', 'quart', 'tiers'], decimaux: ['calcul decimal', 'operation decimal', 'addition decimal'],
-    comparer: ['comparer', 'arrondir', 'arrondi', 'encadrer', 'plus grand'], relaxe: ['relatif', 'negatif'], relcomp: ['oppose', 'valeur absolue'], coord: ['coordonnee', 'repere'], prior: ['priorite', 'priorites'], symcen: ['symetrie centrale', 'symetrie'], carres: ['carre', 'cube', 'puissance'], premiers: ['nombre premier'], criteres: ['critere', 'divisibilite'], angtri: ['angle triangle', 'angle'], inegal: ['inegalite triangulaire'], graduee: ['droite graduee', 'graduation', 'abscisse'], division: ['reste', 'division', 'divisible', 'multiple', 'paquet'], durees: ['duree', 'heure', 'minute', 'horaire'],
-    mesures: ['conversion', 'convertir', 'unite', 'perimetre', 'aire', 'longueur', 'masse', 'contenance'], problemes: ['probleme', 'programme de calcul', 'fois plus', 'de plus que', 'nombres qui se suivent'], pourcent: ['pourcentage', 'pourcentages', 'pour cent', 'solde', 'proportionnalite', 'prix'], odg: ['ordre de grandeur', 'estimer'] };
+  const AUTO_CLES = { tables: ['table', 'tables', 'tables de multiplication'], tablesdec: ['tables decimal', 'produit decimal', 'multiplier decimal'], x10: ['multiplier par 10', 'diviser par 10', 'par 100', 'par 1000', 'par 0,1'],
+    astuces: ['calcul astucieux', 'astuce', 'calcul malin', 'multiplier par 5', 'multiplier par 25', 'multiplier par 11'], manquant: ['nombre manquant', 'terme manquant', 'a trou', 'trou'], quotient: ['quotient', 'multiplication a trou'],
+    formes: ['ecriture decimale fraction', 'fraction pourcentage'], entierfrac: ['partie entiere', 'entier et fraction'], fracegales: ['fraction egale', 'simplifier'], compfrac: ['comparer fraction'], fracquant: ['fraction d une quantite'], fractions: ['fraction', 'fractions', 'quart', 'tiers'],
+    decimaux: ['calcul decimal', 'operation decimal', 'addition decimal', 'decimaux'], comparer: ['comparer', 'plus grand'], arrondir: ['arrondir', 'arrondi'], relaxe: ['relatif', 'negatif'], relcomp: ['oppose', 'valeur absolue', 'comparer relatif'], coord: ['coordonnee', 'repere'],
+    prior: ['priorite', 'priorites'], parentheses: ['parenthese'], vocab: ['somme', 'produit', 'difference'], symcen: ['symetrie centrale', 'symetrie', 'demi-tour'], symetrie: ['symetrie axiale'], carres: ['carre', 'cube', 'puissance'], premiers: ['nombre premier', 'diviseur'], criteres: ['critere', 'divisibilite'],
+    angtri: ['angle triangle', 'somme des angles'], vocangle: ['angle', 'bissectrice', 'supplementaire', 'oppose par le sommet', 'adjacent'], inegal: ['inegalite triangulaire', 'constructible'], graduee: ['droite graduee', 'graduation', 'abscisse'], division: ['reste', 'division', 'divisible', 'multiple', 'paquet'],
+    durees: ['duree', 'heure', 'minute', 'horaire'], patrons: ['patron', 'patron de cube'], vues: ['vue de dessus', 'vue de face', 'empilement'], mesures: ['conversion', 'convertir', 'unite', 'longueur', 'masse', 'contenance'], perimetres: ['perimetre'], aires: ['aire'],
+    problemes: ['probleme', 'programme de calcul', 'de plus que', 'nombres qui se suivent'], pourcent: ['pourcentage', 'pourcentages', 'pour cent', 'solde'], tabprop: ['proportionnalite'], proba: ['probabilite', 'hasard'], odg: ['ordre de grandeur', 'estimer'] };
   function autoTheme(t) { let b = null, bs = 0; for (const k in AUTO_CLES) { const sc = score(t, AUTO_CLES[k]); if (sc > bs) { bs = sc; b = k; } } return bs >= 3 ? b : null; }
   function flash(id, n = 5) {
     const th = id && Auto.TH[id];
@@ -328,8 +331,8 @@ const Hibou = (() => {
       if (A(nt, /\b(je (ne )?sais pas|j sais pas|sais pas|aucune idee|la reponse|solution|donne la reponse|abandon)\b/)) return solution();
       if (reponse(t, nt)) return;
     }
-    if (A(nt, /\b(ou (est|sont|se trouve|se trouvent|trouver|je trouve|il y a)|comment (je )?trouve|lien|quelle page|sur le site)\b/) && A(nt, /\b(evaluation|evaluations|controles?|cours|lecon|corrige|carte|exercice|fiche|revision|automatisme|defi du jour|course aux nombres|table|permis|equerre|rapporteur|scratch|algorithm|programm|tableur|parent)/)) return guide(t);
-    if (A(nt, /\b(permis equerre|permis rapporteur|scratch|algorithmique|algorithme|tableur)\b/)) return guide(t);
+    if (A(nt, /\b(ou (est|sont|se trouve|se trouvent|trouver|je trouve|il y a)|comment (je )?trouve|lien|quelle page|sur le site)\b/) && A(nt, /\b(evaluation|evaluations|controles?|cours|lecon|corrige|carte|exercice|fiche|revision|automatisme|defi du jour|course aux nombres|table|permis|rapporteur|scratch|algorithm|programm|tableur|parent)/)) return guide(t);
+    if (A(nt, /\b(permis rapporteur|scratch|algorithmique|algorithme|tableur)\b/)) return guide(t);
     if (A(nt, /\b(defi du jour)\b/)) { dit('📅 Le défi du jour : les mêmes 10 questions pour toute la classe aujourd’hui, avec la correction tout de suite en cas d’erreur. C’est par <a href="#/automatismes"><b>ici</b></a> !'); return menu(); }
     if (A(nt, /\b(mes progres|progression|mon niveau|mes resultats|mes scores|mon score)\b/)) return progres();
     if ((m0 = nt.match(/^explique moi (.+)$/))) { const x = NOTIONS().find(y => N(y.titre) === m0[1].trim()); if (x) return notion(x); }

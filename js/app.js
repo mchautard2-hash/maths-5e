@@ -30,7 +30,6 @@ function menu() {
     ${aVenir.length ? `<details class="a-venir"><summary>🔒 ${aVenir.length} chapitre${aVenir.length > 1 ? 's' : ''} à venir au fil de l’année</summary><div class="chap-list">${aVenir.map(item).join('')}</div></details>` : ''}
     <h2>🧰 Pour s’entraîner aussi</h2>
     <div class="tuiles">
-      <a class="tuile" href="https://mathix.org/permis_equerre/" target="_blank" rel="noopener"><span class="t-ico" aria-hidden="true">📐</span><span><span class="t-tit">Passer le permis équerre</span><span class="t-txt">Reconnaître et tracer des angles droits (site Mathix, nouvel onglet)</span></span></a>
       <a class="tuile" href="https://juliettehernando.com/scratch5.php" target="_blank" rel="noopener"><span class="t-ico" aria-hidden="true">🧩</span><span><span class="t-tit">Algorithmique et Scratch</span><span class="t-txt">Un parcours en 5 étapes et des jeux à programmer (site de J. Hernando, nouvel onglet)</span></span></a>
       <a class="tuile" href="https://view.genially.com/60f66d2f0ddd920db2368132" target="_blank" rel="noopener"><span class="t-ico" aria-hidden="true">📊</span><span><span class="t-tit">Découvrir le tableur</span><span class="t-txt">Un premier parcours en 7 étapes, sur une carte au trésor (Genially, nouvel onglet)</span></span></a>
     </div>

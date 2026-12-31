@@ -41,7 +41,7 @@ BANKS[1] = [
       if (l === 1) { const a = -ri(1, 20), b = ri(1, 20), i = Math.random() < .5; return cmp(i ? a : b, i ? b : a, `Règle 1 : tout nombre négatif est inférieur à tout nombre positif. Donc ${fr(a)} &lt; ${fr(b)}.`); }
       if (l === 2) { const a = -ri(1, 20); let b; do b = -ri(1, 20); while (a === b); return cmp(a, b, `Règle 2 : entre deux nombres négatifs, le plus grand est le plus proche de zéro. Donc ${fr(Math.min(a, b))} &lt; ${fr(Math.max(a, b))}.`); }
       const e = ri(1, 6), L = [...new Set([-e, -r(e + ri(1, 4) / 10), -r(e + ri(5, 9) / 10), -r(e + ri(11, 49) / 100 + .5), ri(1, 5), 0])].slice(0, 5), c = Math.random() < .5;
-      return { type: 'ordre', enonce: `Range dans l’ordre <b>${c ? 'croissant' : 'décroissant'}</b>.`, items: L.sort((a, b) => c ? a - b : b - a).map(v => fr(v)), sep: c ? '&lt;' : '&gt;', expl: 'Les négatifs d’abord : le plus petit est le plus éloigné de zéro. Puis 0, puis les positifs.' };
+      return { type: 'ordre', enonce: `Range dans l’ordre <b>${c ? 'croissant' : 'décroissant'}</b>.`, items: L.sort((a, b) => c ? a - b : b - a).map(v => fr(v)), sep: c ? '&lt;' : '&gt;', expl: c ? 'Les négatifs d’abord, en commençant par le plus éloigné de zéro. Puis 0, puis les positifs.' : 'Les positifs d’abord, puis 0, puis les négatifs, en commençant par le plus proche de zéro.' };
     } },
   { id: 'repere', nom: 'Se repérer dans le plan', partie: 'V – Repérage dans un plan',
     gen(l) {
