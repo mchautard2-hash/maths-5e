@@ -32,12 +32,7 @@ function menu() {
     <div class="tuiles">
       <a class="tuile" href="https://juliettehernando.com/scratch5.php" target="_blank" rel="noopener"><span class="t-ico" aria-hidden="true">🧩</span><span><span class="t-tit">Algorithmique et Scratch</span><span class="t-txt">Un parcours en 5 étapes et des jeux à programmer (site de J. Hernando, nouvel onglet)</span></span></a>
       <a class="tuile" href="https://view.genially.com/60f66d2f0ddd920db2368132" target="_blank" rel="noopener"><span class="t-ico" aria-hidden="true">📊</span><span><span class="t-tit">Découvrir le tableur</span><span class="t-txt">Un premier parcours en 7 étapes, sur une carte au trésor (Genially, nouvel onglet)</span></span></a>
-    </div>
-    <details class="parents"><summary>👨‍👩‍👧 Pour les parents : comment utiliser ce site ?</summary>
-      <ul><li><b>Le cours</b> : votre enfant le complète en classe ; le <b>cours corrigé</b> permet de vérifier et de réviser.</li>
-      <li><b>Un peu chaque jour</b> vaut mieux que beaucoup la veille : 10 minutes d’automatismes ou de tables suffisent.</li>
-      <li>Avant un contrôle : la <b>carte mentale</b>, puis les <b>exercices corrigés</b> et la <b>révision interactive</b>. La veille : le <b>contrôle blanc</b>, avec son corrigé.</li>
-      <li>Aucun compte : les résultats restent sur votre appareil. Le site compte seulement le nombre de visites, sans savoir qui vient (<a href="#/licence">en savoir plus</a>).</li></ul></details>`;
+    </div>`;
 }
 // Les documents du Drive s'affichent dans le site (aperçu intégré), sans renvoyer vers le Drive.
 const DOCS = {};
@@ -137,6 +132,26 @@ function carte(n) {
   $('#app').innerHTML = fil([['Accueil', '#/'], [`Chapitre ${n}`, `#/ch/${n}`], ['Carte mentale']]) + Carte.page(c);
   requestAnimationFrame(() => Carte.liens());
 }
+function parents() {
+  document.title = 'Pour les parents – Maths 5e';
+  $('#app').innerHTML = `${fil([['Accueil', '#/'], ['Parents']])}<h1>👨‍👩‍👧 Pour les parents</h1>
+    <p>Vous pouvez aider votre enfant même si les maths sont loin pour vous : le site contient les explications et les corrections.</p>
+    <h2>Chaque jour : 10 minutes</h2>
+    <p><a href="#/automatismes">Le défi du jour</a> ou <a href="#/tables">les tables</a>. Un peu chaque jour vaut mieux que beaucoup la veille.</p>
+    <h2>Avant un contrôle</h2>
+    <p>Ouvrez le <a href="#chapitres">chapitre</a> concerné, puis suivez cet ordre :</p>
+    <ol class="etapes"><li><b>Quelques jours avant</b> : relire le cours corrigé et la carte mentale.</li>
+      <li><b>Ensuite</b> : faire les exercices corrigés et la révision interactive.</li>
+      <li><b>La veille</b> : faire le contrôle blanc sans aide, puis le corriger avec les pages 3 et 4.</li></ol>
+    <h2>Il ou elle est bloqué(e) ?</h2>
+    <ul class="liens"><li>Demandez-lui de vous expliquer l’exercice avec ses mots : c’est souvent là que l’erreur apparaît.</li>
+      <li><a href="#/hibou">Le hibou des maths</a> réexplique les notions avec des exemples.</li>
+      <li>Si cela ne suffit pas, notez la question : votre enfant la posera en classe.</li></ul>
+    <h2>Le cours</h2>
+    <p>Votre enfant le complète en classe. Le <b>cours corrigé</b> permet de vérifier, ou de rattraper une absence.</p>
+    <h2>Vie privée</h2>
+    <p>Aucun compte : les résultats restent sur votre appareil. Le site compte seulement le nombre de visites, sans savoir qui vient (<a href="#/licence">en savoir plus</a>).</p>`;
+}
 function licence() {
   document.title = 'Licence et droits d’auteur';
   $('#app').innerHTML = `${fil([['Accueil', '#/'], ['Licence']])}<h1>Licence et droits d’auteur</h1>
@@ -162,6 +177,7 @@ function route() {
   if (h[0] === 'tables') return Tables.page();
   if (h[0] === 'automatismes') return h[1] ? Auto.chapitre(+h[1]) : Auto.page();
   if (h[0] === 'licence') return licence();
+  if (h[0] === 'parents') return parents();
   if (h[0] === 'prof') return Visites.page();
   if (h[0] === 'hibou') return Hibou.page(null);
   if (h[0] === 'ch' && h[1]) { const n = +h[1]; if (h[2] === 'doc' && h[3]) return doc(n, h[3]); if (h[2] === 'hibou') return Hibou.page(n); const v = { quiz, carte, exercices }[h[2]]; return v ? v(n) : chapitre(n); }
