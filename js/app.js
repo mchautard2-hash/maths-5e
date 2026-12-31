@@ -37,7 +37,7 @@ function menu() {
       <ul><li><b>Le cours</b> : votre enfant le complète en classe ; le <b>cours corrigé</b> permet de vérifier et de réviser.</li>
       <li><b>Un peu chaque jour</b> vaut mieux que beaucoup la veille : 10 minutes d’automatismes ou de tables suffisent.</li>
       <li>Avant un contrôle : la <b>carte mentale</b>, puis les <b>exercices corrigés</b> et la <b>révision interactive</b>. La veille : le <b>contrôle blanc</b>, avec son corrigé.</li>
-      <li>Aucun compte : les résultats restent sur votre appareil. </li></ul></details>`;
+      <li>Aucun compte : les résultats restent sur votre appareil. Le site compte seulement le nombre de visites, sans savoir qui vient (<a href="#/licence">en savoir plus</a>).</li></ul></details>`;
 }
 // Les documents du Drive s'affichent dans le site (aperçu intégré), sans renvoyer vers le Drive.
 const DOCS = {};
@@ -144,7 +144,9 @@ function licence() {
     <p>Ils sont diffusés sous licence <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.fr" target="_blank" rel="noopener license">Creative Commons Attribution – Pas d’utilisation commerciale – Pas de modification 4.0 International (CC BY-NC-ND 4.0)</a>.</p>
     <h2>Ce qui est autorisé</h2><ul class="liens"><li>Consulter, télécharger, imprimer et partager les documents, par exemple avec un camarade ou en classe.</li></ul>
     <h2>À condition de</h2><ul class="liens"><li><b>citer l’auteur</b> (« M. C., collège Jean Moulin ») et la licence ;</li><li><b>ne pas en faire un usage commercial</b> (vente, site payant…) ;</li><li><b>ne pas diffuser de version modifiée</b>.</li></ul>
-    <p class="note">Pour toute autre utilisation, demander l’autorisation à l’auteur par l’intermédiaire du collège.</p>`;
+    <p class="note">Pour toute autre utilisation, demander l’autorisation à l’auteur par l’intermédiaire du collège.</p>
+    <h2>Le compteur de visites</h2><p>Le professeur connaît seulement le nombre de visites et d’appareils par jour. Ni nom, ni réponse, ni page consultée ne sont transmis au compteur. Pour ne pas compter deux fois la même visite, l’appareil garde l’heure de sa dernière page. L’envoi passe par un script Google : comme pour tout site, Google reçoit alors l’adresse IP de l’appareil, qui n’apparaît pas dans le compteur.</p>
+    <p><label class="coche"><input type="checkbox" onchange="Visites.exclure(this.checked)" ${Visites.exclu() ? 'checked' : ''}> Ne pas compter cet appareil</label></p>`;
 }
 // un lien vers la page déjà affichée (même adresse) doit quand même la recharger
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && a.getAttribute('href') === location.hash && !e.ctrlKey && !e.metaKey) { e.preventDefault(); route(); } });
