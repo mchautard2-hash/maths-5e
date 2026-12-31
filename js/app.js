@@ -88,7 +88,7 @@ function chapitre(n) {
   const fiches = (c.fiches || []).map(f => tuile(f[1], ICO.fiche, f[0], 'Fiche d’exercices donnée en classe', true)).join('');
   const hibIco = `<svg class="ico" viewBox="0 0 80 90" aria-hidden="true"><ellipse cx="40" cy="55" rx="28" ry="32" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="29" cy="42" r="9" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="51" cy="42" r="9" fill="none" stroke="currentColor" stroke-width="4"/><path d="M16 30 L22 14 L32 26 M64 30 L58 14 L48 26" fill="none" stroke="currentColor" stroke-width="5"/></svg>`;
   let num = 2; // numéro de la dernière partie affichée
-  const som = [['p-cours', '📘', 'Cours'], ['p-eval', '✏️', 'Réviser'], CTRL5[n] && ['p-test', '📝', 'Contrôle'], MATHIX[n] && ['p-jeux', '🎮', 'Jeux'], ['p-hibou', '🦉', 'Aide']].filter(Boolean);
+  const som = [['p-cours', '📘', 'Cours'], ['p-eval', '✏️', 'Réviser'], c.evaluation && ['p-test', '📝', 'Contrôle'], MATHIX[n] && ['p-jeux', '🎮', 'Jeux'], ['p-hibou', '🦉', 'Aide']].filter(Boolean);
   const voisins = CHAPITRES.filter(dispo).sort((a, b) => a.n - b.n), ici = voisins.indexOf(c), av = voisins[ici - 1], ap = voisins[ici + 1];
   $('#app').innerHTML = `${head}<nav class="ch-som" aria-label="Dans ce chapitre">${som.map(s => `<button data-v="${s[0]}"><span aria-hidden="true">${s[1]}</span> ${s[2]}</button>`).join('')}</nav>${motsCles(n)}
     <section class="partie p-cours"><h2><span class="p-num">1</span> Le cours et ses exercices</h2><div class="tuiles">
@@ -102,8 +102,8 @@ function chapitre(n) {
       ${BANKS[n] ? tuile(`#/ch/${n}/quiz`, ICO.revision, 'Révision interactive', 'Environ 24 questions corrigées une à une ; la difficulté s’adapte à toi', false) : ''}
     </div>${BANKS[n] ? '' : '<p class="nd">La révision interactive de ce chapitre sera bientôt disponible.</p>'}
     </section>
-    ${CTRL5[n] ? `<section class="partie p-test"><h2><span class="p-num">${++num}</span> Prêt pour le contrôle ?</h2>
-      <a class="tuile large" href="#/ch/${n}/controle"><span class="t-ico">${ICO.note}</span><span><span class="t-tit">Contrôle blanc sur 10</span><span class="t-txt">40 minutes, comme en classe : cours, exercices et problème, avec le corrigé et le barème.</span></span><span class="t-go">Commencer →</span></a>
+    ${c.evaluation ? `<section class="partie p-test"><h2><span class="p-num">${++num}</span> Prêt pour le contrôle ?</h2>
+      <a class="tuile large" href="${c.evaluation}" target="_blank" rel="noopener"><span class="t-ico">${ICO.note}</span><span><span class="t-tit">Contrôle blanc sur 10</span><span class="t-txt">40 minutes, comme en classe : cours, QCM, exercices, raisonnement et tâche complexe. Le corrigé détaillé et le barème sont à la fin.</span></span><span class="t-go">Ouvrir le PDF →</span></a>
       <ol class="etapes"><li><b>Imprime le sujet</b>, ou réponds sur une feuille.</li><li><b>Cherche sans aide</b> : pas de cours, pas de calculatrice.</li><li><b>Corrige-toi</b> avec les corrections et compte tes points.</li></ol>
     </section>` : ''}
     ${MATHIX[n] ? `<section class="partie p-jeux"><h2><span class="p-num">${++num}</span> S’entraîner en jouant</h2>
@@ -164,7 +164,7 @@ function route() {
   if (h[0] === 'licence') return licence();
   if (h[0] === 'prof') return Visites.page();
   if (h[0] === 'hibou') return Hibou.page(null);
-  if (h[0] === 'ch' && h[1]) { const n = +h[1]; if (h[2] === 'doc' && h[3]) return doc(n, h[3]); if (h[2] === 'hibou') return Hibou.page(n); const v = { quiz, carte, exercices, controle }[h[2]]; return v ? v(n) : chapitre(n); }
+  if (h[0] === 'ch' && h[1]) { const n = +h[1]; if (h[2] === 'doc' && h[3]) return doc(n, h[3]); if (h[2] === 'hibou') return Hibou.page(n); const v = { quiz, carte, exercices }[h[2]]; return v ? v(n) : chapitre(n); }
   menu();
 }
 window.addEventListener('hashchange', route);
