@@ -1,7 +1,7 @@
 // Chapitre 4 : Symétrie centrale
 (() => {
 const { ri, pick, fr, qcm, num, shuffle, r } = U, cm = x => `${fr(r(x))} cm`;
-const FIG = [['le rectangle', 1, 2, 'ses diagonales se coupent au centre ; les axes passent par les milieux des côtés opposés'], ['le losange', 1, 2, 'les axes sont ses diagonales'], ['le carré', 1, 4, 'ses 2 diagonales et les 2 droites qui passent par les milieux des côtés opposés'], ['le triangle équilatéral', 0, 3, 'un axe par sommet ; un demi-tour ne le superpose pas à lui-même'], ['le triangle isocèle (non équilatéral)', 0, 1, 'l’axe passe par le sommet principal et le milieu de la base'], ['le parallélogramme (ni rectangle, ni losange)', 1, 0, 'un demi-tour autour du point d’intersection des diagonales le superpose à lui-même']];
+const FIG = [['le rectangle', 1, 2, 'ses diagonales se coupent au centre ; les axes passent par les milieux des côtés opposés'], ['le losange', 1, 2, 'les axes sont ses diagonales'], ['le carré', 1, 4, 'ses 2 diagonales et les 2 droites qui passent par les milieux des côtés opposés'], ['le triangle équilatéral', 0, 3, 'un axe par sommet ; un demi-tour ne le superpose pas à lui-même'], ['le triangle isocèle (non équilatéral)', 0, 1, 'l’axe passe par le sommet principal et le milieu de la base'], ['le parallélogramme (ni rectangle, ni losange)', 1, 0, 'aucun pliage ne le superpose à lui-même ; seul un demi-tour autour du point d’intersection des diagonales le fait']];
 const T0 = [[1, 1], [3, 1], [3, 2], [2, 2], [2, 4], [1, 4]];
 BANKS[4] = [
   { id: 'def', nom: 'Définition du symétrique', partie: 'I – Symétrie centrale',

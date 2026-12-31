@@ -40,7 +40,7 @@ BANKS[3] = [
     } },
   { id: 'francais', nom: 'Un peu de français', partie: 'IV – Règle 6',
     gen(l) {
-      const a = ri(2, 9), b = ri(2, 9), c = ri(2, 9), g = b + c;
+      const a = ri(2, 9), b = ri(2, 9), c = pick([2, 3, 4, 5, 6, 7, 8, 9].filter(x => x !== a)), g = b + c;
       if (l === 1) return { type: 'paires', enonce: 'Relie chaque opération au nom de son résultat.', pairs: [['addition', 'somme'], ['soustraction', 'différence'], ['multiplication', 'produit'], ['division', 'quotient']], expl: 'Addition → somme ; soustraction → différence ; multiplication → produit ; division → quotient.' };
       const T = [[`Le produit de ${a} par la somme de ${b} et ${c}`, `${a} × (${b} + ${c})`, [`${a} × ${b} + ${c}`, `(${a} + ${b}) × ${c}`]], [`La somme de ${a} et du produit de ${b} par ${c}`, `${a} + ${b} × ${c}`, [`(${a} + ${b}) × ${c}`, `${a} × ${b} + ${c}`]], [`Le quotient de la différence de ${g} et ${b} par ${c}`, `(${g} − ${b}) ÷ ${c}`, [`${g} − ${b} ÷ ${c}`, `${g} ÷ (${b} − ${c})`]]], t = pick(T);
       if (l === 2) return qcm(`Quel calcul correspond à : « ${t[0]} » ?`, t[1], t[2], 'L’opération qui donne son nom au calcul est celle qui se fait en dernier.');

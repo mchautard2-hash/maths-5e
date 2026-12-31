@@ -76,7 +76,7 @@ Object.assign(CARTES, TXO({
     { t: '[[multiple|Multiple]] et [[diviseur]]', h: `<div class="petit">63 = 9 × 7, donc :<br>63 est un multiple de 9 et de 7<br>9 et 7 sont des diviseurs de 63<br>63 est divisible par 9 et par 7</div>` },
     { t: 'Tous les diviseurs', h: `<div class="petit">Je cherche les paires : 36 = 1 × 36 = 2 × 18 = 3 × 12 = 4 × 9 = 6 × 6<br>1 ; 2 ; 3 ; 4 ; 6 ; 9 ; 12 ; 18 ; 36</div>` },
     { t: 'Nombre [[premier|premier]]', h: `<div class="petit">Exactement 2 diviseurs.<br>2 ; 3 ; 5 ; 7 ; 11 ; 13 ; 17 ; 19 ; 23 ; 29<br>1 n’est pas premier.</div>` },
-    { t: 'Je regarde la fin du nombre', h: `<div class="petit"><b>par 2</b> : finit par 0, 2, 4, 6, 8<br><b>par 5</b> : finit par 0 ou 5<br><b>par 10</b> : finit par 0<br><b>par 4</b> : 2 derniers chiffres divisibles par 4</div>` },
+    { t: 'Je regarde la fin du nombre', h: `<div class="petit"><b>par 2</b> : finit par 0, 2, 4, 6, 8<br><b>par 5</b> : finit par 0 ou 5<br><b>par 10</b> : finit par 0<br><b>par 4</b> : le nombre formé par ses 2 derniers chiffres est divisible par 4</div>` },
     { t: 'Je calcule la somme des chiffres', h: `<div class="petit"><b>par 3</b> : somme divisible par 3<br><b>par 9</b> : somme divisible par 9<br>852 → 15 : par 3 oui, par 9 non</div>` },
     { t: 'Le [[carre|carré]]', h: `<div class="petit">7² = 7 × 7 = 49<br>0 ; 1 ; 4 ; 9 ; 16 ; 25 ; 36 ; 49 ; 64 ; 81 ; 100 ; 121 ; 144<br>Aire d’un carré : c²</div>` },
     { t: 'Le [[cube]]', h: `<div class="petit">2³ = 2 × 2 × 2 = 8<br>3³ = 27 · 4³ = 64 · 5³ = 125 · 10³ = 1 000<br>Volume d’un cube : c³</div>` },
